@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptVault — Prompts Premium</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #0b0b0b; color: #fff; min-height: 100vh; }
+    header { padding: 50px 20px; text-align: center; background: linear-gradient(135deg, #000, #1a1a2e); border-bottom: 1px solid #222; }
+    header h1 { font-size: 3rem; background: linear-gradient(90deg, #00ff88, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+    header p { color: #aaa; font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+    
+    /* Área do Cupom */
+    .coupon-section { background: linear-gradient(135deg, #0a2e1f, #0b0b0b); padding: 30px 20px; text-align: center; border-bottom: 1px solid #222; }
+    .coupon-container { max-width: 600px; margin: 0 auto; }
+    .coupon-title { font-size: 1.5rem; margin-bottom: 15px; color: #00ff88; }
+    .coupon-description { color: #bbb; margin-bottom: 20px; font-size: 0.95rem; }
+    .coupon-input-group { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+    .coupon-input { flex: 1; min-width: 250px; padding: 15px 20px; border-radius: 12px; border: 2px solid #333; background: #111; color: #fff; font-size: 1rem; transition: border-color 0.3s; }
+    .coupon-input:focus { outline: none; border-color: #00ff88; }
+    .coupon-btn { padding: 15px 30px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00ff88, #00cc6f); color: #000; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+    .coupon-btn:hover { background: linear-gradient(90deg, #00cc6f, #00aa55); transform: scale(1.05); }
+    .coupon-message { margin-top: 15px; min-height: 24px; font-size: 0.95rem; font-weight: bold; }
+    .coupon-success { color: #00ff88; }
+    .coupon-error { color: #ff4444; }
+    .discount-info { margin-top: 10px; color: #00ccff; font-size: 0.9rem; display: none; }
+    
+    .container { max-width: 1300px; margin: auto; padding: 40px 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+    .card { background: #151515; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,.7); transition: transform 0.3s, box-shadow 0.3s; border: 1px solid #222; }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,255,136,.1); }
+    .card-img { width: 100%; height: 200px; object-fit: cover; border-bottom: 1px solid #222; }
+    .card-content { padding: 25px; }
+    .card h3 { margin-bottom: 12px; font-size: 1.3rem; color: #fff; }
+    .card p { color: #bbb; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
+    .price { margin: 20px 0; font-size: 1.4rem; font-weight: bold; color: #00ff88; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .tag { background: rgba(0,255,136,.1); color: #00ff88; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; }
+    button { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(90deg, #00ff88, #00cc6f); color: #000; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+    button:hover { background: linear-gradient(90deg, #00cc6f, #00aa55); transform: scale(1.02); }
+    .cart { position: fixed; bottom: 25px; right: 25px; background: rgba(17,17,17,0.95); backdrop-filter: blur(10px); padding: 25px; border-radius: 20px; width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,.8); z-index: 1000; border: 1px solid #333; }
+    .cart h3 { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; }
+    .cart-count { background: #00ff88; color: #000; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; }
+    .cart-items { max-height: 300px; overflow-y: auto; margin-bottom: 15px; }
+    .cart-item { font-size: 0.9rem; margin-bottom: 12px; color: #ccc; display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #333; }
+    .cart-item-img { width: 50px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 10px; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: bold; margin-bottom: 3px; }
+    .cart-item-qty { color: #888; font-size: 0.85rem; }
+    .cart-item-price { font-weight: bold; color: #00ff88; }
+    .remove-btn { background: #ff4444; color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+    .remove-btn:hover { background: #ff0000; }
+    .cart-empty { color: #666; text-align: center; padding: 20px; font-style: italic; }
+    .cart-total { margin-top: 15px; padding-top: 15px; border-top: 2px solid #333; font-size: 1.1rem; font-weight: bold; display: flex; justify-content: space-between; }
+    .cart-total span:last-child { color: #00ff88; }
+    .cart-discount { color: #00ccff; font-size: 0.95rem; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #333; display: none; }
+    .cart-final-total { color: #ffaa00; font-weight: bold; }
+    .checkout { margin-top: 20px; }
+    footer { text-align: center; padding: 30px; color: #666; font-size: 0.85rem; margin-top: 60px; border-top: 1px solid #222; }
+    .notification { position: fixed; top: 25px; right: 25px; background: #00ff88; color: #000; padding: 15px 25px; border-radius: 12px; font-weight: bold; animation: fadeInOut 2s ease-in-out; display: none; z-index: 1001; box-shadow: 0 5px 15px rgba(0,255,136,.3); }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-20px); }
+      15% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+    .empty-cart-btn { background: #333; color: #fff; margin-top: 10px; padding: 10px; font-size: 0.9rem; }
+    .empty-cart-btn:hover { background: #444; }
+  </style>
+</head>
+<body>
+  <div class="notification" id="notification">Item adicionado ao carrinho!</div>
+  
+  <header>
+    <h1>🔥 PromptVault</h1>
+    <p>Prompts premium para imagens realistas e cinematográficas</p>
+  </header>
+  
+  <!-- Área do Cupom -->
+  <section class="coupon-section">
+    <div class="coupon-container">
+      <h2 class="coupon-title">🎁 Cupom de Desconto</h2>
+      <div class="coupon-input-group">
+        <input type="text" class="coupon-input" id="cupomInput" placeholder="Digite o código do cupom" maxlength="20">
+        <button class="coupon-btn" onclick="aplicarCupom()">Aplicar Cupom</button>
+      </div>
+      <div class="coupon-message" id="cupomMessage"></div>
+      <div class="discount-info" id="discountInfo">
+        ✅ Cupom aplicado! Você ganhou <strong>10% de desconto</strong> em sua compra.
+      </div>
+    </div>
+  </section>
+  
+  <section class="container">
+    <div class="grid">
+      <!-- Produto 1 -->
+      <div class="card" id="product1">
+        <img src="https://i.ibb.co/b5M3k1q7/1765896781401.png" alt="Koenigsegg Jesko" class="card-img">
+        <div class="card-content">
+          <h3>Koenigsegg Jesko — Night Shot</h3>
+          <div class="tags">
+            <span class="tag">Automotivo</span>
+            <span class="tag">Noturno</span>
+            <span class="tag">Cinematográfico</span>
+          </div>
+          <p>Prompt ultra realista com carro de luxo e cena noturna cinematográfica. Perfeito para renders de alta qualidade.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Prompt Koenigsegg Jesko', 2.90, 'product1')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 2 -->
+      <div class="card" id="product2">
+        <img src="https://i.ibb.co/qLyWchQS/1765896943194.png" alt="BMW S1000RR" class="card-img">
+        <div class="card-content">
+          <h3>BMW S1000RR — Street Power</h3>
+          <div class="tags">
+            <span class="tag">Motos</span>
+            <span class="tag">Urbano</span>
+            <span class="tag">Esportivo</span>
+          </div>
+          <p>Prompt premium focado em motos esportivas e vibe urbana. Detalhes realistas e iluminação perfeita.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Prompt BMW S1000RR', 2.90, 'product2')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 3 -->
+      <div class="card" id="product3">
+        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Combo Prompts" class="card-img">
+        <div class="card-content">
+          <h3>Combo Prompts Luxo - HOT 🔥</h3>
+          <div class="tags">
+            <span class="tag">Pacote</span>
+            <span class="tag">Exclusivo</span>
+            <span class="tag">Variado</span>
+          </div>
+          <p>Pacote com vários prompts automotivos exclusivos. Economize e obtenha resultados diversificados.</p>
+          <div class="price">R$ 12,90</div>
+          <button onclick="addToCart('Combo de Prompts Luxo', 12.90, 'product3')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 4 -->
+      <div class="card" id="product4">
+        <img src="https://i.ibb.co/dsxH5vnn/1765896270779.png" alt="Closet de Luxo" class="card-img">
+        <div class="card-content">
+          <h3>Homem em Closet de Luxo</h3>
+          <div class="tags">
+            <span class="tag">Rico</span>
+            <span class="tag">Closet</span>
+            <span class="tag">Cinematográfico</span>
+          </div>
+          <p>Prompt selfie realista em closet de luxo, com vibe confiante e premium.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Prompt Homem em closet de luxo', 2.90, 'product4')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- NOVOS PRODUTOS -->
+      <!-- Produto 5 -->
+      <div class="card" id="product5">
+        <img src="https://i.ibb.co/MDsNv1Xt/1765908952261.png" alt="Messi Selfie" class="card-img">
+        <div class="card-content">
+          <h3>Selfie com Lionel Messi</h3>
+          <div class="tags">
+            <span class="tag">Esportivo</span>
+            <span class="tag">Selfie</span>
+            <span class="tag">Realista</span>
+          </div>
+          <p>Selfie ultra realista ao lado de Lionel Messi em estádio, ângulo dinâmico, iluminação natural e sorrisos autênticos.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Selfie com Lionel Messi', 2.90, 'product5')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 6 -->
+      <div class="card" id="product6">
+        <img src="https://i.ibb.co/SDxjkxLY/1765909033207.png" alt="Cristiano Ronaldo" class="card-img">
+        <div class="card-content">
+          <h3>Selfie com Cristiano Ronaldo</h3>
+          <div class="tags">
+            <span class="tag">Esportivo</span>
+            <span class="tag">Selfie</span>
+            <span class="tag">Energético</span>
+          </div>
+          <p>Selfie ao lado de CR7 no gramado, transmitindo energia positiva e autenticidade, estilo fotografia realista de alto padrão.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Selfie com Cristiano Ronaldo', 2.90, 'product6')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 7 -->
+      <div class="card" id="product7">
+        <img src="https://i.ibb.co/NgcVRqTJ/1765909115186.png" alt="Neymar" class="card-img">
+        <div class="card-content">
+          <h3>Selfie com Neymar</h3>
+          <div class="tags">
+            <span class="tag">Esportivo</span>
+            <span class="tag">Selfie</span>
+            <span class="tag">Vibrante</span>
+          </div>
+          <p>Selfie espontânea com Neymar em estádio, transmitindo alegria e naturalidade, atmosfera esportiva vibrante.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Selfie com Neymar', 2.90, 'product7')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 8 -->
+      <div class="card" id="product8">
+        <img src="https://i.ibb.co/tMZ5wTGq/1765909306177.png" alt="Porsche 911" class="card-img">
+        <div class="card-content">
+          <h3>Porsche 911 Noite Urbana</h3>
+          <div class="tags">
+            <span class="tag">Automotivo</span>
+            <span class="tag">Noturno</span>
+            <span class="tag">Cinematográfico</span>
+          </div>
+          <p>Sentado no capô de Porsche 911 preta em cena noturna urbana, iluminação cinematográfica, reflexos realistas.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Porsche 911 Noite Urbana', 2.90, 'product8')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 9 -->
+      <div class="card" id="product9">
+        <img src="https://i.ibb.co/HLzPZ9GH/1765909429607.png" alt="CEO Jovem" class="card-img">
+        <div class="card-content">
+          <h3>Retrato CEO Jovem Poderoso</h3>
+          <div class="tags">
+            <span class="tag">Executivo</span>
+            <span class="tag">Luxo</span>
+            <span class="tag">Editorial</span>
+          </div>
+          <p>Retrato ultra realista de CEO jovem transmitindo autoridade e confiança, ambiente urbano moderno, estilo editorial de luxo.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Retrato CEO Jovem Poderoso', 2.90, 'product9')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+      
+      <!-- Produto 10 -->
+      <div class="card" id="product10">
+        <img src="https://i.ibb.co/BVCtfPRM/1765909794293.png" alt="Compra Ferrari" class="card-img">
+        <div class="card-content">
+          <h3>Compra de Ferrari na Concessionária</h3>
+          <div class="tags">
+            <span class="tag">Automotivo</span>
+            <span class="tag">Luxo</span>
+            <span class="tag">Comercial</span>
+          </div>
+          <p>Cena de compra de Ferrari nova com laço de entrega, aperto de mão com vendedora, iluminação sofisticada, realismo extremo.</p>
+          <div class="price">R$ 2,90</div>
+          <button onclick="addToCart('Compra de Ferrari na Concessionária', 2.90, 'product10')">Adicionar ao carrinho</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <div class="cart" id="cart">
+    <h3>🛒 Carrinho <span class="cart-count" id="cartCount">0</span></h3>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">Seu carrinho está vazio</div>
+    </div>
+    <div class="cart-total" id="cartTotal" style="display: none;">
+      <span>Total:</span>
+      <span>R$ <span id="totalValue">0,00</span></span>
+    </div>
+    <div class="cart-discount" id="cartDiscount" style="display: none;">
+      <div style="display: flex; justify-content: space-between;">
+        <span>Desconto (10%):</span>
+        <span style="color: #00ff88;">-R$ <span id="discountValue">0,00</span></span>
+      </div>
+      <div class="cart-final-total" style="display: flex; justify-content: space-between; margin-top: 5px;">
+        <span>Total com desconto:</span>
+        <span>R$ <span id="finalTotalValue">0,00</span></span>
+      </div>
+    </div>
+    <button class="checkout" onclick="checkout()">Finalizar no WhatsApp</button>
+    <button class="empty-cart-btn" onclick="clearCart()">Limpar Carrinho</button>
+  </div>
+  
+  <footer>
+    © 2025 PromptVault • Todos os direitos reservados
+  </footer>
+  
+  <script>
+    let cart = [];
+    let cupomAplicado = false;
+    let codigoCupomUsado = "";
+    const WHATSAPP_NUMBER = "5567992957134";
+    const CODIGOS_CUPOM = ["BELAO10", "RAFAX", "LPKKJMOP", "GTS", "Nunukamiro"];
+    const DESCONTO_PERCENTUAL = 0.10; // 10%
+    
+    // Aplica o cupom de desconto
+    function aplicarCupom() {
+      const cupomInput = document.getElementById('cupomInput');
+      const cupomMessage = document.getElementById('cupomMessage');
+      const discountInfo = document.getElementById('discountInfo');
+      
+      const codigoDigitado = cupomInput.value.trim().toUpperCase();
+      codigoCupomUsado = codigoDigitado;
+      
+      if (CODIGOS_CUPOM.includes(codigoDigitado)) {
+        cupomAplicado = true;
+        cupomMessage.innerHTML = '<span class="coupon-success">✅ Cupom aplicado com sucesso! Você ganhou 10% de desconto.</span>';
+        discountInfo.style.display = 'block';
+        
+        // Desabilita o campo e botão após aplicar
+        cupomInput.disabled = true;
+        const cupomBtn = document.querySelector('.coupon-btn');
+        cupomBtn.innerHTML = 'Cupom Aplicado ✓';
+        cupomBtn.style.background = 'linear-gradient(90deg, #00cc6f, #00aa55)';
+        cupomBtn.disabled = true;
+        
+        // Atualiza o carrinho para mostrar o desconto
+        updateCartDisplay();
+        
+        // Mostra notificação
+        showNotification('Cupom aplicado! 10% de desconto ativado.');
+      } else if (codigoDigitado === '') {
+        cupomMessage.innerHTML = '<span class="coupon-error">⚠️ Por favor, digite um código de cupom.</span>';
+      } else {
+        cupomMessage.innerHTML = '<span class="coupon-error">❌ Código de cupom inválido. Tente novamente.</span>';
+      }
+      
+      // Limpa a mensagem após 5 segundos (apenas para erros)
+      if (!CODIGOS_CUPOM.includes(codigoDigitado) && codigoDigitado !== '') {
+        setTimeout(() => {
+          cupomMessage.innerHTML = '';
+        }, 5000);
+      }
+    }
+    
+    // Permite pressionar Enter para aplicar cupom
+    document.getElementById('cupomInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        aplicarCupom();
+      }
+    });
+    
+    // Adiciona item ao carrinho
+    function addToCart(name, price, productId) {
+      const productElement = document.getElementById(productId);
+      const imgElement = productElement ? productElement.querySelector('.card-img') : null;
+      const imageUrl = imgElement ? imgElement.src : '';
+      
+      const existingItemIndex = cart.findIndex(item => item.name === name && item.productId === productId);
+      
+      if (existingItemIndex !== -1) {
+        cart[existingItemIndex].quantity += 1;
+      } else {
+        cart.push({
+          name: name,
+          price: price,
+          quantity: 1,
+          productId: productId,
+          imageUrl: imageUrl
+        });
+      }
+      
+      updateCartDisplay();
+      showNotification('Item adicionado ao carrinho!');
+    }
+    
+    // Remove item do carrinho
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartDisplay();
+    }
+    
+    // Limpa todo o carrinho
+    function clearCart() {
+      if (cart.length === 0) return;
+      
+      if (confirm('Tem certeza que deseja limpar o carrinho?')) {
+        cart = [];
+        updateCartDisplay();
+        showNotification('Carrinho limpo!');
+      }
+    }
+    
+    // Atualiza a exibição do carrinho
+    function updateCartDisplay() {
+      const cartItemsEl = document.getElementById('cartItems');
+      const cartCountEl = document.getElementById('cartCount');
+      const cartTotalEl = document.getElementById('cartTotal');
+      const totalValueEl = document.getElementById('totalValue');
+      const cartDiscountEl = document.getElementById('cartDiscount');
+      const discountValueEl = document.getElementById('discountValue');
+      const finalTotalValueEl = document.getElementById('finalTotalValue');
+      
+      // Atualiza contador
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+      cartCountEl.textContent = totalItems;
+      
+      // Limpa e recria a lista de itens
+      cartItemsEl.innerHTML = '';
+      
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<div class="cart-empty">Seu carrinho está vazio</div>';
+        cartTotalEl.style.display = 'none';
+        cartDiscountEl.style.display = 'none';
+      } else {
+        let totalPrice = 0;
+        
+        cart.forEach((item, index) => {
+          const itemTotal = item.price * item.quantity;
+          totalPrice += itemTotal;
+          
+          const itemEl = document.createElement('div');
+          itemEl.className = 'cart-item';
+          itemEl.innerHTML = `
+            <img src="${item.imageUrl || 'https://via.placeholder.com/50x40/333/666?text=Img'}" alt="${item.name}" class="cart-item-img">
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-qty">${item.quantity} × R$ ${item.price.toFixed(2).replace('.', ',')}</div>
+            </div>
+            <div class="cart-item-price">R$ ${itemTotal.toFixed(2).replace('.', ',')}</div>
+            <button class="remove-btn" onclick="removeFromCart(${index})">×</button>
+          `;
+          cartItemsEl.appendChild(itemEl);
+        });
+        
+        // Calcula desconto se cupom estiver aplicado
+        let desconto = 0;
+        let totalComDesconto = totalPrice;
+        
+        if (cupomAplicado) {
+          desconto = totalPrice * DESCONTO_PERCENTUAL;
+          totalComDesconto = totalPrice - desconto;
+          
+          // Mostra área de desconto
+          cartDiscountEl.style.display = 'block';
+          discountValueEl.textContent = desconto.toFixed(2).replace('.', ',');
+          finalTotalValueEl.textContent = totalComDesconto.toFixed(2).replace('.', ',');
+        } else {
+          cartDiscountEl.style.display = 'none';
+        }
+        
+        // Atualiza totais
+        totalValueEl.textContent = totalPrice.toFixed(2).replace('.', ',');
+        cartTotalEl.style.display = 'flex';
+      }
+    }
+    
+    // Mostra notificação
+    function showNotification(message) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.display = 'block';
+      
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 2000);
+    }
+    
+    // Finaliza compra via WhatsApp
+    function checkout() {
+      if (cart.length === 0) {
+        showNotification('Seu carrinho está vazio!');
+        return;
+      }
+      
+      // Calcula totais
+      const totalOriginal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const desconto = cupomAplicado ? totalOriginal * DESCONTO_PERCENTUAL : 0;
+      const totalFinal = totalOriginal - desconto;
+      
+      // Cria mensagem formatada
+      let message = `*🛒 PEDIDO - PROMPTVAULT 🛒*\n\n`;
+      message += `Olá! Gostaria de adquirir os seguintes prompts:\n\n`;
+      
+      cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        message += `*${index + 1}. ${item.name}*\n`;
+        message += `   Quantidade: ${item.quantity}\n`;
+        message += `   Valor unitário: R$ ${item.price.toFixed(2).replace('.', ',')}\n`;
+        message += `   Subtotal: R$ ${itemTotal.toFixed(2).replace('.', ',')}\n\n`;
+      });
+      
+      message += `━━━━━━━━━━━━━━━━━━━━\n`;
+      message += `*Subtotal: R$ ${totalOriginal.toFixed(2).replace('.', ',')}*\n`;
+      
+      if (cupomAplicado) {
+        message += `*Desconto (10%): -R$ ${desconto.toFixed(2).replace('.', ',')}*\n`;
+        message += `*TOTAL COM DESCONTO: R$ ${totalFinal.toFixed(2).replace('.', ',')}*\n`;
+        message += `Cupom aplicado: ${codigoCupomUsado}\n`;
+      } else {
+        message += `*TOTAL: R$ ${totalOriginal.toFixed(2).replace('.', ',')}*\n`;
+      }
+      
+      message += `\nPor favor, informe as formas de pagamento disponíveis e envie os prompts após a confirmação do pagamento.\n\n`;
+      message += `Atenciosamente,\nCliente PromptVault`;
+      
+      // Codifica a mensagem para URL
+      const encodedMessage = encodeURIComponent(message);
+      
+      // Cria link do WhatsApp
+      const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+      
+      // Abre em nova aba
+      window.open(whatsappURL, '_blank');
+    }
+  </script>
+</body>
+</html>
